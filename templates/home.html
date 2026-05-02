@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #a4328a;
+            --secondary: #00bcd4;
+            --bg-dark: #070b14;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --text-color: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --nav-bg: rgba(7, 11, 20, 0.7);
+        }
+
+        body.light-mode {
+            --bg-dark: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --nav-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(164, 50, 138, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 188, 212, 0.1) 0%, transparent 40%);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        .gradient-heading {
+            background: linear-gradient(to right, var(--text-color) 20%, #00bcd4 50%, #a4328a 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            text-fill-color: transparent;
+            animation: shine 5s linear infinite;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .glass-nav {
+            background: var(--nav-bg);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .control-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 188, 212, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* About Us Button Style next to globe */
+        .about-btn {
+            padding: 0 15px;
+            height: 45px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--secondary);
+        }
+
+        .about-btn:hover {
+            background: rgba(0, 188, 212, 0.1);
+            border-color: var(--secondary);
+        }
+
+        .action-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .action-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(0, 188, 212, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-dropdown {
+            display: none;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="glass-nav sticky top-0 z-50 px-8 py-5 flex justify-between items-center">
+        <div class="flex items-center gap-3 group cursor-pointer" onclick="location.reload()">
+            <div class="w-11 h-11 bg-gradient-to-br from-purple-600 to-cyan-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(0,188,212,0.3)]">
+                <i class="fa-solid fa-virus-covid text-white text-xl"></i>
+            </div>
+            <span class="text-2xl font-extrabold tracking-tighter">Tongue<span class="text-cyan-400">AI</span></span>
+        </div>
+
+        <div class="flex items-center gap-4 ml-auto">
+            <div class="about-btn" id="nav-about">
+                <i class="fas fa-info-circle mr-2"></i> About Us
+            </div>
+
+            <div class="control-btn" onclick="toggleLanguage()" title="Switch Language">
+                <i class="fas fa-globe text-xl text-cyan-400"></i>
+            </div>
+
+            <div class="control-btn" onclick="toggleTheme()" title="Toggle Theme">
+                <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
+            </div>
+            
+            <div class="relative">
+                <div class="p-0.5 rounded-full bg-gradient-to-tr from-cyan-500 to-purple-500">
+                    <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=0f172a&color=fff" 
+                         class="w-10 h-10 rounded-full cursor-pointer hover:opacity-80 transition" alt="User">
+                </div>
+                
+                <div id="profileDropdown" class="profile-dropdown absolute right-0 mt-4 w-72 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl">
+                    <div class="flex flex-col items-center text-center mb-5">
+                        <div id="dropInitial" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-2xl font-black mb-3 text-white">U</div>
+                        <h4 id="dropName" class="font-bold text-lg">...</h4>
+                        <p id="dropEmail" class="text-xs opacity-60 truncate w-full tracking-wide">...</p>
+                    </div>
+                    <a href="/" class="flex items-center justify-center gap-3 py-3 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold uppercase tracking-widest transition" id="signOutBtn">
+                        <i class="fa-solid fa-power-off"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-8 py-16 text-center">
+        <div id="neural-badge" class="inline-flex items-center gap-2 px-5 py-2 mb-8 rounded-full bg-white/5 border border-white/10 text-[10px] font-black tracking-[0.3em] uppercase text-cyan-400">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            Biometric Neural Engine Active
+        </div>
+        
+        <h1 class="text-4xl md:text-6xl font-black mb-8 leading-[1.2] tracking-tighter max-w-5xl mx-auto" id="main-title">
+            Non-Invasive Disease Prediction <br>
+            <span class="gradient-heading">Using Tongue Images.</span>
+        </h1>
+        
+        <p id="welcome-msg" class="opacity-70 text-lg md:text-xl max-w-2xl mx-auto mb-16 font-light">
+            Connecting to your health profile...
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div class="action-card p-12 rounded-[40px] group cursor-pointer" id="uploadCard">
+                <div class="w-20 h-20 bg-purple-500/10 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:bg-purple-500/20 transition-all">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl text-purple-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 tracking-tight" id="card1-title">Upload Image</h3>
+                <p class="opacity-50 text-sm font-medium" id="card1-desc">Analyze clinical photos with our neural network.</p>
+            </div>
+
+            <div class="action-card p-12 rounded-[40px] group cursor-pointer border-cyan-500/20" id="scannerCard">
+                <div class="w-20 h-20 bg-cyan-500/10 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:bg-cyan-500/20 transition-all">
+                    <i class="fa-solid fa-circle-dot text-4xl text-cyan-400 animate-pulse"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 tracking-tight text-cyan-400" id="card2-title">Live Capture</h3>
+                <p class="opacity-50 text-sm font-medium" id="card2-desc">Real-time analysis using edge detection.</p>
+            </div>
+
+            <div class="action-card p-12 rounded-[40px] group cursor-pointer" id="historyCard">
+                <div class="w-20 h-20 bg-amber-500/10 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:bg-amber-500/20 transition-all">
+                    <i class="fa-solid fa-layer-group text-4xl text-amber-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 tracking-tight" id="card3-title">Records</h3>
+                <p class="opacity-50 text-sm font-medium" id="card3-desc">Access encrypted history and health data.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentLang = 'en';
+        let patientName = "User";
+        const urlParams = new URLSearchParams(window.location.search);
+        let userEmail = urlParams.get('email');
+
+        const translations = {
+            en: {
+                navAbout: "About Us",
+                badge: "Biometric Neural Engine Active",
+                title: 'Non-Invasive Disease Prediction <br><span class="gradient-heading">Using Tongue Images.</span>',
+                welcome: 'Welcome back, <span class="font-bold text-cyan-400">{name}</span>. Select a module to begin.',
+                card1Title: "Upload Image",
+                card1Desc: "Analyze clinical photos with our neural network.",
+                card2Title: "Live Capture",
+                card2Desc: "Real-time analysis using edge detection.",
+                card3Title: "Records",
+                card3Desc: "Access encrypted history and health data.",
+                signOut: "Sign Out"
+            },
+            ta: {
+                navAbout: "எங்களைப் பற்றி",
+                badge: "உயிரியல் நரம்பியல் இயந்திரம் இயங்குகிறது",
+                title: 'நாக்கு படங்களைப் பயன்படுத்தி <br><span class="gradient-heading">நோய் கணிப்பு முறை.</span>',
+                welcome: 'மீண்டும் வருக, <span class="font-bold text-cyan-400">{name}</span>. ஒரு பிரிவைத் தேர்வு செய்யவும்.',
+                card1Title: "படம் பதிவேற்றம்",
+                card1Desc: "நரம்பியல் நெட்வொர்க் மூலம் புகைப்படங்களை பகுப்பாய்வு செய்யவும்.",
+                card2Title: "நேரடிப் பிடிப்பு",
+                card2Desc: "எட்ஜ் டிடெக்ஷன் மூலம் நேரடி பகுப்பாய்வு.",
+                card3Title: "பதிவுகள்",
+                card3Desc: "பாதுகாக்கப்பட்ட வரலாறு மற்றும் தரவை அணுகவும்.",
+                signOut: "வெளியேறு"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ta' : 'en';
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            document.getElementById('nav-about').innerHTML = `<i class="fas fa-info-circle mr-2"></i> ${t.navAbout}`;
+            document.getElementById('neural-badge').innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> ${t.badge}`;
+            document.getElementById('main-title').innerHTML = t.title;
+            document.getElementById('welcome-msg').innerHTML = t.welcome.replace("{name}", patientName);
+            document.getElementById('card1-title').innerText = t.card1Title;
+            document.getElementById('card1-desc').innerText = t.card1Desc;
+            document.getElementById('card2-title').innerText = t.card2Title;
+            document.getElementById('card2-desc').innerText = t.card2Desc;
+            document.getElementById('card3-title').innerText = t.card3Title;
+            document.getElementById('card3-desc').innerText = t.card3Desc;
+            document.getElementById('signOutBtn').innerHTML = `<i class="fa-solid fa-power-off"></i> ${t.signOut}`;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('light-mode');
+            icon.className = body.classList.contains('light-mode') ? 'fa-solid fa-sun text-lg' : 'fa-solid fa-moon text-lg';
+        }
+
+        // Redirect to about.html
+        document.getElementById('nav-about').onclick = () => {
+            window.location.href = `aboutus.html?email=${encodeURIComponent(userEmail || '')}`;
+        };
+
+        const avatar = document.getElementById("userAvatar");
+        const dropdown = document.getElementById("profileDropdown");
+        avatar.onclick = (e) => { e.stopPropagation(); dropdown.style.display = (dropdown.style.display === "block") ? "none" : "block"; };
+        window.onclick = () => { dropdown.style.display = "none"; };
+
+        if(userEmail) {
+            fetch(`/get-patient-info?email=${encodeURIComponent(userEmail)}`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "success") {
+                    patientName = data.patient_info.full_name;
+                    document.getElementById("dropName").innerText = patientName;
+                    document.getElementById("dropEmail").innerText = data.patient_info.email;
+                    document.getElementById("userAvatar").src = `https://ui-avatars.com/api/?name=${encodeURIComponent(patientName)}&background=0891b2&color=fff&bold=true`;
+                    document.getElementById("dropInitial").innerText = patientName.charAt(0).toUpperCase();
+                    applyLanguage();
+                }
+            });
+        }
+
+        const routes = { "uploadCard": "image-upload.html", "scannerCard": "scanner.html", "historyCard": "history.html" };
+        Object.keys(routes).forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.onclick = () => { window.location.href = `${routes[id]}?email=${encodeURIComponent(userEmail || '')}`; };
+        });
+    </script>
+</body>
+</html>

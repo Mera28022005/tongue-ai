@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(164, 50, 138, 0.5);
+        }
+
+        .sidebar {
+            background: rgba(15, 23, 42, 0.95);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(90deg, rgba(164, 50, 138, 0.2), transparent);
+            color: #00bcd4;
+            opacity: 1 !important;
+        }
+
+        .stat-icon {
+            width: 50px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 15px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="flex">
+
+    <div class="sidebar w-72 h-screen p-6 hidden lg:block sticky top-0">
+        <div class="mb-10 flex items-center gap-3">
+            <i class="fas fa-dna text-3xl text-cyan-400"></i>
+            <h2 class="font-bold tracking-[0.2em] text-xl uppercase">Tongue<span class="text-cyan-400">AI</span></h2>
+        </div>
+
+        <nav class="space-y-4">
+            <div onclick="showSection('analyticsSection', this)" class="nav-link active flex items-center gap-4 p-4 text-sm font-semibold">
+                <i class="fas fa-chart-pie"></i> Analytics Overview
+            </div>
+            <div onclick="showSection('patientSection', this)" class="nav-link flex items-center gap-4 p-4 text-sm font-semibold opacity-60">
+                <i class="fas fa-users"></i> Patient Database
+            </div>
+            <div onclick="showSection('logsSection', this)" class="nav-link flex items-center gap-4 p-4 text-sm font-semibold opacity-60">
+                <i class="fas fa-file-medical"></i> Diagnostic Logs
+            </div>
+            <a href="/" class="mt-20 flex items-center gap-4 p-4 text-sm font-semibold text-red-400 hover:text-red-300">
+                <i class="fas fa-sign-out-alt"></i> Secure Logout
+            </a>
+        </nav>
+    </div>
+
+    <main class="flex-1 p-8 h-screen overflow-y-auto">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 id="pageTitle" class="text-3xl font-extrabold tracking-tight">Administrative <span class="text-purple-400">Panel</span></h1>
+                <p id="pageSubtitle" class="text-gray-500 text-xs mt-1 uppercase tracking-widest font-bold">System Health & Diagnostic Metrics</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-xs font-bold text-cyan-400">System Admin</p>
+                    <p class="text-[10px] text-gray-500">Live Server Status: Active</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-cyan-500 flex items-center justify-center font-bold">A</div>
+            </div>
+        </header>
+
+        <div id="analyticsSection" class="section-content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass-card p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Total Scans</p>
+                            <h3 id="totalScans" class="text-4xl font-black">0</h3>
+                        </div>
+                        <div class="stat-icon bg-purple-500/10 text-purple-400">
+                            <i class="fas fa-microscope text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Weekly Volume</p>
+                            <h3 id="weeklyScans" class="text-4xl font-black">0</h3>
+                        </div>
+                        <div class="stat-icon bg-cyan-500/10 text-cyan-400">
+                            <i class="fas fa-bolt text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Registered Users</p>
+                            <h3 id="totalUsers" class="text-4xl font-black">0</h3>
+                        </div>
+                        <div class="stat-icon bg-yellow-500/10 text-yellow-400">
+                            <i class="fas fa-user-md text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass-card p-8">
+                    <h4 class="text-sm font-bold uppercase tracking-widest mb-6 text-cyan-400">Disease Distribution</h4>
+                    <div style="height: 300px;"><canvas id="diseaseChart"></canvas></div>
+                </div>
+                <div class="glass-card p-8">
+                    <h4 class="text-sm font-bold uppercase tracking-widest mb-6 text-purple-400">Quick Alerts</h4>
+                    <div class="space-y-4" id="logPreview"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="patientSection" class="section-content hidden">
+            <div class="glass-card p-6">
+                <div class="mb-6 flex justify-between items-center">
+                    <h4 class="text-sm font-bold uppercase tracking-widest text-cyan-400">Registered Patients</h4>
+                    <input type="text" id="userSearch" placeholder="Search by name or email..." class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs outline-none focus:border-cyan-400 w-64">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-[10px] uppercase tracking-tighter text-gray-500 border-b border-white/5">
+                            <tr>
+                                <th class="pb-4 px-2">Patient Name</th>
+                                <th class="pb-4 px-2">Email</th>
+                                <th class="pb-4 px-2">Gender/Age</th>
+                                <th class="pb-4 px-2">Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTableBody" class="text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="logsSection" class="section-content hidden">
+            <div class="glass-card p-6">
+                <h4 class="text-sm font-bold uppercase tracking-widest mb-6 text-purple-400">System Diagnostic Logs</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-[10px] uppercase tracking-tighter text-gray-500 border-b border-white/5">
+                            <tr>
+                                <th class="pb-4 px-2">Timestamp</th>
+                                <th class="pb-4 px-2">User</th>
+                                <th class="pb-4 px-2">Result</th>
+                                <th class="pb-4 px-2">Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody" class="text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let myChart = null;
+
+        // --- Core Navigation ---
+        function showSection(sectionId, element) {
+            // Hide all
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active');
+                l.classList.add('opacity-60');
+            });
+
+            // Show selected
+            document.getElementById(sectionId).classList.remove('hidden');
+            element.classList.add('active');
+            element.classList.remove('opacity-60');
+
+            // Update Titles
+            const titles = {
+                'analyticsSection': ['Administrative Panel', 'System Health & Diagnostic Metrics'],
+                'patientSection': ['Patient Database', 'Authorized Medical Records Access'],
+                'logsSection': ['Diagnostic Logs', 'Complete System Analysis History']
+            };
+            document.getElementById('pageTitle').innerHTML = `${titles[sectionId][0]} <span class="${sectionId === 'patientSection' ? 'text-cyan-400' : 'text-purple-400'}">${titles[sectionId][0].split(' ')[1] || ''}</span>`;
+            document.getElementById('pageSubtitle').innerText = titles[sectionId][1];
+
+            if(sectionId === 'patientSection') fetchPatients();
+            if(sectionId === 'logsSection') fetchLogs();
+        }
+
+        // --- Data Fetching ---
+        async function fetchAdminStats() {
+            try {
+                const response = await fetch('/admin-stats');
+                const data = await response.json();
+
+                document.getElementById('totalScans').innerText = data.total_scans;
+                document.getElementById('weeklyScans').innerText = data.weekly_scans;
+                document.getElementById('totalUsers').innerText = data.total_users;
+
+                renderChart(data.chart_labels, data.chart_data);
+                
+                document.getElementById('logPreview').innerHTML = data.chart_labels.slice(0,5).map(label => `
+                    <div class="flex justify-between items-center p-3 bg-white/5 rounded-xl border border-white/5">
+                        <span class="text-xs font-semibold">${label}</span>
+                        <span class="px-2 py-1 bg-cyan-500/10 text-cyan-400 text-[9px] rounded-lg uppercase font-bold italic">Stable</span>
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        async function fetchPatients() {
+            const res = await fetch('/admin-all-users');
+            const data = await res.json();
+            const tbody = document.getElementById('patientTableBody');
+            tbody.innerHTML = data.map(u => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                    <td class="py-4 px-2 font-bold text-cyan-100">${u.full_name}</td>
+                    <td class="py-4 px-2 text-gray-400">${u.email}</td>
+                    <td class="py-4 px-2">${u.gender} / ${u.age} yrs</td>
+                    <td class="py-4 px-2 font-mono text-xs text-purple-400">${u.mobile}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function fetchLogs() {
+            const res = await fetch('/admin-all-logs');
+            const data = await res.json();
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = data.map(l => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition text-xs">
+                    <td class="py-4 px-2 text-gray-500">${l.date}</td>
+                    <td class="py-4 px-2 font-semibold">${l.user_email}</td>
+                    <td class="py-4 px-2"><span class="bg-purple-500/20 text-purple-300 px-2 py-1 rounded-md text-[9px] uppercase font-bold">${l.feature}</span></td>
+                    <td class="py-4 px-2 text-cyan-400 font-bold">${l.confidence}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderChart(labels, values) {
+            const ctx = document.getElementById('diseaseChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cases',
+                        data: values,
+                        backgroundColor: 'rgba(164, 50, 138, 0.4)',
+                        borderColor: '#a4328a',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // Search logic
+        document.getElementById('userSearch').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#patientTableBody tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(filter) ? '' : 'none';
+            });
+        });
+
+        window.onload = fetchAdminStats;
+    </script>
+</body>
+</html>

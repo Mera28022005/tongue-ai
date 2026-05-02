@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clinical Dashboard | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary: #a4328a; --secondary: #00bcd4; --bg: #0b0f1a; }
+        body { background: var(--bg); color: white; font-family: 'Poppins', sans-serif; min-height: 100vh; }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 24px; 
+            backdrop-filter: blur(15px); 
+        }
+
+        .result-highlight { 
+            font-size: 2.5rem; 
+            font-weight: 800; 
+            background: linear-gradient(to right, #fff, var(--secondary)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .translate-pill { 
+            background: rgba(0, 188, 212, 0.15); 
+            border: 1px solid var(--secondary); 
+            color: var(--secondary); 
+            padding: 6px 16px; 
+            border-radius: 12px; 
+            font-size: 14px; 
+            font-weight: 600; 
+            display: none; 
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .advice-box { 
+            background: rgba(255,255,255,0.02); 
+            border-left: 4px solid var(--secondary); 
+            padding: 20px; 
+            border-radius: 0 20px 20px 0; 
+        }
+
+        .audio-btn { 
+            background: rgba(0, 188, 212, 0.1); 
+            border: 1px solid var(--secondary);
+            color: var(--secondary); 
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .audio-btn.playing { background: #ef4444; border-color: #ef4444; color: white; }
+
+        @media (min-width: 1024px) {
+            .desktop-grid { display: grid; grid-template-columns: 420px 1fr; gap: 40px; align-items: start; }
+            .sticky-side { position: sticky; top: 40px; }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex justify-between items-center mb-12">
+            <div class="flex items-center gap-4">
+                <button onclick="window.history.back()" class="w-12 h-12 flex items-center justify-center bg-white/10 rounded-xl hover:bg-white/20 transition">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h1 class="text-xl font-bold tracking-tight">Clinical <span class="text-cyan-400">Analysis Result</span></h1>
+            </div>
+            
+            <div class="flex items-center gap-4 glass-card px-4 py-2">
+                <i class="fas fa-globe text-cyan-400"></i>
+                <select id="langSelector" onchange="translatePage(this.value)" class="bg-transparent text-sm font-bold outline-none cursor-pointer">
+                    <option class="bg-[#0b0f1a]" value="en-US">English</option>
+                    <option class="bg-[#0b0f1a]" value="ta-IN">Tamil (தமிழ்)</option>
+                    <option class="bg-[#0b0f1a]" value="hi-IN">Hindi (हिन्दी)</option>
+                    <option class="bg-[#0b0f1a]" value="ko-KR">Korean (한국어)</option>
+                    <option class="bg-[#0b0f1a]" value="te-IN">Telugu (తెలుగు)</option>
+                    <option class="bg-[#0b0f1a]" value="ml-IN">Malayalam (മലയാളം)</option>
+                    <option class="bg-[#0b0f1a]" value="ja-JP">Japanese (日本語)</option>
+                    <option class="bg-[#0b0f1a]" value="fr-FR">French (Français)</option>
+                    <option class="bg-[#0b0f1a]" value="de-DE">German (Deutsch)</option>
+                    <option class="bg-[#0b0f1a]" value="ar-SA">Arabic (العربية)</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="desktop-grid">
+            <div class="sticky-side space-y-6">
+                <div class="glass-card p-8 text-center">
+                    <div class="w-full aspect-square rounded-2xl bg-black/40 mb-6 overflow-hidden border border-white/10">
+                        <img id="scanImg" src="" class="w-full h-full object-cover">
+                    </div>
+                    
+                    <h2 id="diseaseName" class="result-highlight mb-4">...</h2>
+                    
+                    <div class="flex flex-col items-center gap-4 mb-8">
+                        <div id="meaningPill" class="translate-pill"></div>
+                        <button onclick="showPillTranslation()" class="text-[11px] text-cyan-400/80 hover:text-white transition uppercase font-bold underline">Translate Name</button>
+                    </div>
+
+                    <button id="masterAudioBtn" onclick="toggleAudio()" class="audio-btn w-full">
+                        <i class="fas fa-play-circle mr-2 text-xl"></i> Read Analysis
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="glass-card p-10">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-10 border-b border-white/5 pb-4">Medical Details</h3>
+
+                    <div class="space-y-10">
+                        <div class="advice-box">
+                            <p class="text-cyan-400 font-bold text-xs uppercase mb-3">Diagnosis</p>
+                            <p id="diagText" class="text-xl leading-relaxed text-gray-200">...</p>
+                        </div>
+
+                        <div class="advice-box" style="border-left-color: var(--primary);">
+                            <p class="text-purple-400 font-bold text-xs uppercase mb-3">Prevention</p>
+                            <p id="prevText" class="text-xl leading-relaxed text-gray-200 whitespace-pre-line">...</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-16">
+                        <button onclick="generateReportRedirect()" class="w-full py-5 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 font-bold uppercase tracking-widest text-sm shadow-xl hover:brightness-110 transition">
+                            Generate Full Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const labelMeaningMap = {
+            "jiankangshe": "Healthy Tongue", "hongshe": "Red Tongue", "baitaishe": "White Coating",
+            "huangtaishe": "Yellow Coating", "chihenshe": "Teeth-Marked Tongue", "liewenshe": "Fissured Tongue",
+            "pangdashe": "Swollen Tongue", "zishe": "Purple Tongue", "botaishe": "Thin Coating",
+            "shoushe": "Thin Tongue", "hongdianshe": "Red Dots", "heitaishe": "Black Coating",
+            "huataishe": "Greasy Coating", "shenquao": "Kidney Depression"
+        };
+
+        let rawFeature = "", backupDiag = "", backupPrev = "", isSpeaking = false;
+        let synth = window.speechSynthesis;
+
+        window.onload = () => {
+            const data = JSON.parse(localStorage.getItem('lastAnalysis'));
+            if(data) {
+                rawFeature = data.feature;
+                backupDiag = data.diagnosis; 
+                backupPrev = data.prevention; 
+                document.getElementById('diseaseName').innerText = rawFeature;
+                document.getElementById('diagText').innerText = backupDiag;
+                document.getElementById('prevText').innerText = backupPrev;
+                document.getElementById('scanImg').src = data.image_url;
+            }
+        };
+
+        async function translatePage(langCode) {
+            synth.cancel(); 
+            isSpeaking = false;
+            document.getElementById('masterAudioBtn').innerHTML = '<i class="fas fa-play-circle mr-2 text-xl"></i> Read Analysis';
+            const lang = langCode.split('-')[0]; 
+            
+            if(lang === 'en') {
+                document.getElementById('diagText').innerText = backupDiag;
+                document.getElementById('prevText').innerText = backupPrev;
+                return;
+            }
+
+            const targets = [{ id: 'diagText', text: backupDiag }, { id: 'prevText', text: backupPrev }];
+            for(let item of targets) {
+                const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${lang}&dt=t&q=${encodeURIComponent(item.text)}`);
+                const json = await res.json();
+                document.getElementById(item.id).innerText = json[0].map(part => part[0]).join("");
+            }
+        }
+
+        async function showPillTranslation() {
+            const lang = document.getElementById('langSelector').value.split('-')[0];
+            const pill = document.getElementById('meaningPill');
+            const englishMeaning = labelMeaningMap[rawFeature.toLowerCase()] || "Pattern Detected";
+            pill.style.display = "inline-block"; pill.innerText = "...";
+            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${lang}&dt=t&q=${encodeURIComponent(englishMeaning)}`);
+            const json = await res.json();
+            pill.innerText = json[0][0][0];
+        }
+
+        function toggleAudio() {
+            const btn = document.getElementById('masterAudioBtn');
+            const langCode = document.getElementById('langSelector').value;
+
+            if (isSpeaking) {
+                synth.cancel();
+                isSpeaking = false;
+                btn.classList.remove('playing');
+                btn.innerHTML = '<i class="fas fa-play-circle mr-2 text-xl"></i> Read Analysis';
+            } else {
+                const text = document.getElementById('diagText').innerText + ". " + document.getElementById('prevText').innerText;
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // --- FIX: Finding Native Voices ---
+                let voices = synth.getVoices();
+                
+                // Priority logic for Tamil and other languages
+                let voice = voices.find(v => v.lang === langCode); // Exact match first (e.g. ta-IN)
+                if (!voice) {
+                    voice = voices.find(v => v.lang.startsWith(langCode.split('-')[0])); // Language match
+                }
+
+                if (voice) {
+                    utterance.voice = voice;
+                    console.log("Using voice: " + voice.name);
+                }
+                
+                utterance.lang = langCode;
+                utterance.rate = 0.85; // Slightly slower makes it sound more natural
+
+                utterance.onstart = () => {
+                    isSpeaking = true;
+                    btn.classList.add('playing');
+                    btn.innerHTML = '<i class="fas fa-stop-circle mr-2 text-xl"></i> Stop Reading';
+                };
+
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    btn.classList.remove('playing');
+                    btn.innerHTML = '<i class="fas fa-play-circle mr-2 text-xl"></i> Read Analysis';
+                };
+
+                synth.speak(utterance);
+            }
+        }
+
+        function generateReportRedirect() {
+            const email = localStorage.getItem('userEmail');
+            window.location.href = `report.html?email=${encodeURIComponent(email)}`;
+        }
+
+        // Pre-load voices so they are ready
+        window.speechSynthesis.onvoiceschanged = () => { synth.getVoices(); };
+    </script>
+</body>
+</html>

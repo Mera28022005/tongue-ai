@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Edit Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { background: #0f172a; color: white; }</style>
+</head>
+<body class="p-8">
+    <div class="max-w-md mx-auto bg-white/5 p-8 rounded-3xl border border-white/10">
+        <h2 class="text-2xl font-bold mb-6 text-cyan-400">Personal Details</h2>
+        <form id="profileForm" class="space-y-4">
+            <input type="text" id="name" placeholder="Full Name" class="w-full p-3 bg-white/10 rounded-xl">
+            <div class="grid grid-cols-2 gap-4">
+                <input type="number" id="age" placeholder="Age" class="p-3 bg-white/10 rounded-xl">
+                <select id="gender" class="p-3 bg-white/10 rounded-xl text-gray-400">
+                    <option value="Male">Male</option><option value="Female">Female</option>
+                </select>
+            </div>
+            <input type="text" id="blood" placeholder="Blood Group (e.g. O+)" class="w-full p-3 bg-white/10 rounded-xl">
+            <textarea id="allergies" placeholder="Known Allergies" class="w-full p-3 bg-white/10 rounded-xl"></textarea>
+            <button type="submit" class="w-full py-4 bg-cyan-500 rounded-xl font-bold">Save Profile</button>
+        </form>
+    </div>
+
+    <script>
+        const email = new URLSearchParams(window.location.search).get('email');
+        document.getElementById('profileForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                email: email,
+                full_name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                blood_group: document.getElementById('blood').value,
+                allergies: document.getElementById('allergies').value
+            };
+            const res = await fetch('/update-profile', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if(res.ok) { alert("Profile Updated!"); window.location.href = `home.html?email=${email}`; }
+        };
+    </script>
+</body>
+</html>

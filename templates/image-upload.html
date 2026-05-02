@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic Lab | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary: #a4328a; --secondary: #00bcd4; }
+        body { 
+            background: #0b0f1a; 
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Expand container for Desktop */
+        .main-container {
+            max-width: 1000px;
+            width: 90%;
+            margin: auto;
+        }
+
+        .glass-panel { 
+            background: rgba(255, 255, 255, 0.02); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.08); 
+            border-radius: 40px;
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.7);
+        }
+
+        .upload-zone { 
+            border: 2px dashed rgba(0, 188, 212, 0.2); 
+            border-radius: 30px; 
+            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.01);
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover { 
+            border-color: var(--secondary); 
+            background: rgba(0, 188, 212, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #a4328a, #00bcd4);
+            transition: 0.4s;
+            box-shadow: 0 10px 30px rgba(0, 188, 212, 0.2);
+        }
+        
+        .btn-gradient:hover {
+            box-shadow: 0 15px 40px rgba(0, 188, 212, 0.4);
+            transform: scale(1.02);
+        }
+
+        .bounce { animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* Loader Overlay */
+        #loading { background: rgba(11, 15, 26, 0.95); backdrop-filter: blur(15px); }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    
+    <header class="w-full max-w-5xl mx-auto flex justify-between items-center mb-8">
+        <button onclick="goBack()" class="w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="text-right">
+            <h2 class="text-[10px] font-bold tracking-[0.5em] uppercase opacity-50">Precision AI</h2>
+            <h2 class="text-sm font-black tracking-[0.2em] uppercase text-cyan-400">Diagnostic <span class="text-white">Lab</span></h2>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="glass-panel p-6 md:p-12">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                
+                <div id="dropZone" class="upload-zone cursor-pointer group">
+                    <input type="file" id="fileInput" name="file" class="hidden" accept="image/*">
+                    
+                    <div id="placeholder" class="text-center p-6">
+                        <div class="w-24 h-24 bg-cyan-500/10 text-cyan-400 rounded-full flex items-center justify-center mb-6 mx-auto border border-cyan-500/20 group-hover:scale-110 transition-transform bounce">
+                            <i class="fas fa-cloud-arrow-up text-4xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Select Image</h3>
+                        <p class="text-xs text-gray-400">Drag and drop or click to browse</p>
+                    </div>
+
+                    <img id="imagePreview" class="hidden absolute inset-0 w-full h-full object-cover rounded-[28px]">
+                    
+                    <div id="reselectOverlay" class="hidden absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center transition-opacity opacity-0 hover:opacity-100">
+                        <span class="bg-white/10 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest border border-white/20">Change Photo</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col space-y-8">
+                    <div>
+                        <h1 class="text-4xl font-black mb-4 leading-tight">Fast & Non-Invasive <br><span class="text-cyan-400">Diagnosis.</span></h1>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Our AI model analyzes color variations, texture mapping, and structural coating of the tongue surface to predict potential health indicators.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <i class="fas fa-circle-info text-cyan-400"></i>
+                            <p class="text-[11px] text-gray-300">Ensure the tongue is centered and well-lit without shadows.</p>
+                        </div>
+                    </div>
+
+                    <button id="analyzeBtn" class="btn-gradient w-full py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-xs shadow-2xl">
+                        Start AI Analysis
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="loading" class="fixed inset-0 hidden flex-col items-center justify-center z-50">
+        <div class="relative w-24 h-24">
+            <div class="absolute inset-0 border-4 border-cyan-500/10 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p class="mt-10 text-[11px] font-bold tracking-[0.8em] uppercase text-cyan-400 animate-pulse">Deep Scanning...</p>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const userEmail = urlParams.get('email') || localStorage.getItem('userEmail');
+
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('placeholder');
+        const loader = document.getElementById('loading');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const reselectOverlay = document.getElementById('reselectOverlay');
+
+        function goBack() {
+            window.location.href = `home.html?email=${encodeURIComponent(userEmail || '')}`;
+        }
+
+        dropZone.onclick = () => fileInput.click();
+
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    preview.src = event.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    reselectOverlay.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        analyzeBtn.onclick = async () => {
+            const file = fileInput.files[0];
+            if(!file) { alert("Please select an image first!"); return; }
+            if(!userEmail || userEmail === "null") {
+                alert("Session expired. Please login.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            loader.style.display = 'flex';
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('email', userEmail);
+
+            try {
+                const response = await fetch('/predict', { method: 'POST', body: formData });
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.status === "success") {
+                        localStorage.setItem('lastAnalysis', JSON.stringify(result));
+                        window.location.href = `analysis-results.html?email=${encodeURIComponent(userEmail)}`;
+                    } else {
+                        alert(result.msg);
+                        loader.style.display = 'none';
+                    }
+                } else {
+                    alert("Analysis failed.");
+                    loader.style.display = 'none';
+                }
+            } catch (error) {
+                alert("Server error.");
+                loader.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

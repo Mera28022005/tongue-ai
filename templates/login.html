@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clinical Portal | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #a4328a;
+            --secondary: #00bcd4;
+            --bg-body: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --input-bg: rgba(255, 255, 255, 0.07);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme='light'] {
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --input-bg: #f8fafc;
+            --border-color: #cbd5e1;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-body);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Fixed Controls Bar */
+        .controls-bar {
+            position: fixed; top: 20px; right: 20px; z-index: 1000;
+            display: flex; gap: 12px;
+        }
+
+        .control-btn {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            padding: 5px 12px; border-radius: 15px;
+            min-width: 50px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer; transition: 0.3s;
+        }
+        
+        .control-btn span {
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .control-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+        #splash-screen {
+            position: fixed; inset: 0; background: #0f172a;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.8s ease-out;
+        }
+        .splash-hidden { opacity: 0; visibility: hidden; }
+
+        .progress-container {
+            width: 200px; height: 4px; background: rgba(255,255,255,0.1);
+            border-radius: 10px; margin-top: 20px; overflow: hidden;
+        }
+        .progress-bar {
+            width: 0%; height: 100%; background: var(--secondary);
+            box-shadow: 0 0 15px var(--secondary);
+            animation: grow 2s ease-in-out forwards;
+        }
+
+        @keyframes grow { 0% { width: 0%; } 100% { width: 100%; } }
+
+        .split-container { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 100vh; }
+        
+        .intro-side { 
+            background: linear-gradient(135deg, rgba(164, 50, 138, 0.85), rgba(0, 188, 212, 0.85)), 
+                        url('https://images.unsplash.com/photo-1576091160550-2173bdb999ef?auto=format&fit=crop&q=80') center/cover;
+            display: flex; align-items: center; padding: 60px;
+        }
+
+        .login-side { display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+
+        .login-card {
+            background: var(--card-bg); backdrop-filter: blur(25px);
+            border: 1px solid var(--border-color); padding: 45px;
+            border-radius: 35px; width: 100%; max-width: 420px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            transition: all 0.4s ease;
+        }
+
+        .input-field {
+            width: 100%; padding: 15px 45px; background: var(--input-bg);
+            border: 1px solid var(--border-color); border-radius: 14px;
+            color: var(--text-main); outline: none; transition: 0.3s;
+        }
+        .input-field:focus { border-color: var(--secondary); box-shadow: 0 0 10px rgba(0,188,212,0.2); }
+
+        .admin-mode-active { border-color: #a4328a !important; box-shadow: 0 0 40px rgba(164, 50, 138, 0.2); }
+
+        @media (max-width: 1024px) {
+            .intro-side { display: none; }
+            .split-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="controls-bar">
+        <div class="control-btn" onclick="toggleLanguage()">
+            <i class="fas fa-globe text-xl text-cyan-400"></i>
+            <span id="lang-label">தமிழ்</span>
+        </div>
+        
+        <div class="control-btn" onclick="toggleTheme()">
+            <i id="theme-icon" class="fas fa-sun text-lg text-yellow-400"></i>
+            <span>Theme</span>
+        </div>
+    </div>
+
+    <div id="splash-screen">
+        <i class="fas fa-dna text-6xl text-cyan-400 animate-bounce"></i>
+        <h2 class="text-white mt-6 font-bold tracking-[0.4em] text-2xl uppercase">Tongue<span class="text-cyan-400">AI</span></h2>
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        <p id="splash-sub" class="text-cyan-400/50 text-[10px] mt-4 tracking-widest uppercase font-bold">Secure Clinical Environment</p>
+    </div>
+
+    <div class="split-container">
+        <div class="intro-side">
+            <div class="max-w-lg text-white">
+                <div class="mb-6 flex items-center gap-3">
+                    <span id="tagline" class="px-3 py-1 bg-white/20 rounded-full text-[10px] font-bold tracking-widest uppercase"> Clinical Release</span>
+                </div>
+                <h1 id="hero-title" class="text-4xl md:text-5xl font-black mb-6 leading-tight">
+                    Non-Invasive <br>
+                    <span class="text-cyan-300">Disease Prediction <br>Using Tongue Images</span>
+                </h1>
+                
+                <p id="hero-desc" class="text-base md:text-lg opacity-90 leading-relaxed font-light mb-8">
+                    This project, <strong>Tongue AI</strong>, is a cutting-edge clinical intelligence platform designed to provide non-invasive disease prediction using tongue images.
+                </p>
+                
+                <div class="mt-8 flex gap-6">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-shield-virus text-cyan-300 text-2xl"></i>
+                        <span id="feat-1" class="text-xs font-bold uppercase tracking-tighter">Secure Data <br>Encryption</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-bolt text-yellow-300 text-2xl"></i>
+                        <span id="feat-2" class="text-xs font-bold uppercase tracking-tighter">Real-time <br>Analysis</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-side">
+            <div id="mainCard" class="login-card">
+                <div class="text-center mb-10">
+                    <h2 id="loginTitle" class="text-4xl font-extrabold tracking-tight">Sign <span class="text-cyan-400">In</span></h2>
+                    <p id="loginSubtitle" class="text-[10px] text-gray-500 mt-3 uppercase font-bold tracking-[0.2em]">Clinical Portal Access</p>
+                </div>
+
+                <form id="loginForm" class="space-y-5">
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-cyan-500"></i>
+                        <input type="email" id="email" class="input-field" placeholder="Professional Email" required>
+                    </div>
+
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-cyan-500"></i>
+                        <input type="password" id="password" class="input-field" placeholder="Password" required>
+                    </div>
+
+                    <button type="submit" id="authBtn" class="w-full py-4 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-2xl font-bold text-white tracking-[0.2em] shadow-lg hover:brightness-110 transition-all active:scale-95 uppercase text-xs">
+                        Authenticate Access
+                    </button>
+                </form>
+
+                <div class="mt-10 text-center space-y-4">
+                    <button onclick="toggleAdminMode()" id="adminToggleBtn" class="text-[10px] text-purple-400 hover:text-white transition uppercase font-bold tracking-[0.15em] flex items-center justify-center gap-2 mx-auto">
+                        <i class="fas fa-user-shield"></i> Switch to Admin Portal
+                    </button>
+                    
+                    <div class="pt-6 border-t border-white/5">
+                        <p id="regText" class="text-xs text-gray-500">Authorized Personnel Only. <a href="/register.html" id="regLink" class="text-cyan-400 font-bold hover:underline">New Registration</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAdminMode = false;
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                toggleLabel: 'english',
+                splashSub: "Secure Clinical Environment",
+                tagline: "Clinical Release",
+                heroTitle: 'Non-Invasive <br><span class="text-cyan-300">Disease Prediction <br>Using Tongue Images</span>',
+                heroDesc: 'This project, <strong>Tongue AI</strong>, is a cutting-edge clinical intelligence platform designed to provide non-invasive disease prediction using tongue images.',
+                feat1: "Secure Data <br>Encryption",
+                feat2: "Real-time <br>Analysis",
+                signIn: 'Sign <span class="text-cyan-400">In</span>',
+                clinicalAccess: "Clinical Portal Access",
+                adminPortal: 'Admin <span class="text-purple-400">Portal</span>',
+                adminOverride: "Authorized Systems Override",
+                emailPlaceholder: "Professional Email",
+                passPlaceholder: "Password",
+                authBtn: "Authenticate Access",
+                adminToggle: '<i class="fas fa-user-shield"></i> Switch to Admin Portal',
+                userToggle: '<i class="fas fa-user"></i> Back to User Access',
+                regText: 'Authorized Personnel Only. ',
+                regLink: 'New Registration'
+            },
+            ta: {
+                toggleLabel: 'தமிழ்',
+                splashSub: "பாதுகாப்பான மருத்துவ சூழல்",
+                tagline: "மருத்துவ வெளியீடு",
+                heroTitle: 'நாக்கு படங்களைப் பயன்படுத்தி <br><span class="text-cyan-300">நோய் கணிப்பு முறை</span>',
+                heroDesc: '<strong>நாக்கு AI (Tongue AI)</strong> என்பது மேம்பட்ட கணினி பார்வை மற்றும் ஆழ்ந்த கற்றல் மாதிரிகளைப் பயன்படுத்தி ஆரோக்கியத்தைக் கண்டறியும் ஒரு தளமாகும்.',
+                feat1: "பாதுகாப்பான <br>தரவு குறியாக்கம்",
+                feat2: "உடனடி <br>பகுப்பாய்வு",
+                signIn: 'உள்நுழைக (<span class="text-cyan-400">Sign In</span>)',
+                clinicalAccess: "மருத்துவ போர்டல் அணுகல்",
+                adminPortal: 'நிர்வாகி <span class="text-purple-400">போர்டல்</span>',
+                adminOverride: "அங்கீகரிக்கப்பட்ட கணினி மேலதிகாரம்",
+                emailPlaceholder: "மின்னஞ்சல் முகவரி",
+                passPlaceholder: "கடவுச்சொல்",
+                authBtn: "அணுகலை உறுதிப்படுத்து",
+                adminToggle: '<i class="fas fa-user-shield"></i> நிர்வாகி போர்ட்டலுக்கு மாறவும்',
+                userToggle: '<i class="fas fa-user"></i> பயனர் அணுகலுக்குத் திரும்பவும்',
+                regText: 'அங்கீகரிக்கப்பட்ட பணியாளர்கள் மட்டும். ',
+                regLink: 'புதிய பதிவு'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ta' : 'en';
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            document.getElementById('lang-label').innerText = t.toggleLabel;
+            document.getElementById('splash-sub').innerText = t.splashSub;
+            document.getElementById('tagline').innerText = t.tagline;
+            document.getElementById('hero-title').innerHTML = t.heroTitle;
+            document.getElementById('hero-desc').innerHTML = t.heroDesc;
+            document.getElementById('feat-1').innerHTML = t.feat1;
+            document.getElementById('feat-2').innerHTML = t.feat2;
+            
+            if(!isAdminMode) {
+                document.getElementById('loginTitle').innerHTML = t.signIn;
+                document.getElementById('loginSubtitle').innerText = t.clinicalAccess;
+                document.getElementById('adminToggleBtn').innerHTML = t.adminToggle;
+            } else {
+                document.getElementById('loginTitle').innerHTML = t.adminPortal;
+                document.getElementById('loginSubtitle').innerText = t.adminOverride;
+                document.getElementById('adminToggleBtn').innerHTML = t.userToggle;
+            }
+            
+            document.getElementById('email').placeholder = t.emailPlaceholder;
+            document.getElementById('password').placeholder = t.passPlaceholder;
+            document.getElementById('authBtn').innerText = t.authBtn;
+            
+            const regTextNode = document.getElementById('regText');
+            regTextNode.childNodes[0].textContent = t.regText;
+            document.getElementById('regLink').innerText = t.regLink;
+        }
+
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const card = document.getElementById('mainCard');
+            const btn = document.getElementById('authBtn');
+            const regText = document.getElementById('regText');
+            applyLanguage();
+
+            if(isAdminMode) {
+                card.classList.add('admin-mode-active');
+                btn.className = "w-full py-4 bg-gradient-to-r from-gray-900 to-purple-800 rounded-2xl font-bold text-white tracking-[0.2em] shadow-xl hover:brightness-125 transition-all active:scale-95 uppercase text-xs";
+                regText.style.display = 'none';
+            } else {
+                card.classList.remove('admin-mode-active');
+                btn.className = "w-full py-4 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-2xl font-bold text-white tracking-[0.2em] shadow-lg hover:brightness-110 transition-all active:scale-95 uppercase text-xs";
+                regText.style.display = 'block';
+            }
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('splash-hidden');
+            }, 2200);
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon text-lg text-indigo-600';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun text-lg text-yellow-400';
+            }
+        }
+
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const emailVal = document.getElementById('email').value;
+            const passVal = document.getElementById('password').value;
+            const btn = document.getElementById('authBtn');
+            btn.innerText = currentLang === 'en' ? "Verifying..." : "சரிபார்க்கப்படுகிறது...";
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: emailVal, password: passVal, isAdminMode: isAdminMode })
+                });
+                const result = await response.json();
+                if (result.status === "admin_success") {
+                    window.location.href = "admin-dashboard.html";
+                } else if (result.status === "success") {
+                    localStorage.setItem('userEmail', result.email);
+                    window.location.href = `/home.html?email=${encodeURIComponent(result.email)}`;
+                } else {
+                    alert(result.msg || "Authentication Failed.");
+                    btn.innerText = translations[currentLang].authBtn;
+                }
+            } catch (err) {
+                alert("Server Error.");
+                btn.innerText = translations[currentLang].authBtn;
+            }
+        };
+    </script>
+</body>
+</html>

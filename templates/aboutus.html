@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Research Insights | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #a4328a;
+            --secondary: #00bcd4;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: #0b0f1a;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .glass-card:hover {
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .survey-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .survey-container { grid-template-columns: 1fr; }
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #00bcd4, #a4328a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-year {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            padding: 4px 15px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .detail-label {
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .section-title {
+            border-left: 5px solid var(--secondary);
+            padding-left: 15px;
+        }
+
+        .neon-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-16">
+            <a href="home.html" id="backBtn" class="text-cyan-400 hover:text-white transition text-sm mb-6 inline-block">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+            </a>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Non-Invasive Disease Prediction <br><span class="gradient-text">Using Tongue Images</span></h1>
+            <p class="text-slate-400 max-w-3xl text-lg">Detailed research on leveraging Artificial Intelligence for early-stage oral health screening and systemic disease detection.</p>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8 mb-20">
+            <section class="lg:col-span-2 glass-card p-8 border-l-4 border-l-cyan-500">
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                    <i class="fas fa-bullseye text-cyan-400"></i> Research Objectives
+                </h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex gap-3">
+                            <i class="fas fa-microscope text-cyan-500 mt-1"></i>
+                            <p class="text-sm text-slate-300"><strong>Main Aim:</strong> Develop a non-invasive system for disease prediction using deep learning.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <i class="fas fa-database text-cyan-500 mt-1"></i>
+                            <p class="text-sm text-slate-300"><strong>Data Focus:</strong> To collect and analyze specific tongue features (Color, Texture, Coating).</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex gap-3">
+                            <i class="fas fa-laptop-code text-cyan-500 mt-1"></i>
+                            <p class="text-sm text-slate-300"><strong>Processing:</strong> Design high-performance image processing and ML-based models.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <i class="fas fa-hand-holding-medical text-cyan-500 mt-1"></i>
+                            <p class="text-sm text-slate-300"><strong>Impact:</strong> Provide a low-cost diagnostic solution for accessible healthcare.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="glass-card p-8 border-t-4 border-t-purple-500">
+                <h3 class="font-bold mb-6 text-purple-400 uppercase tracking-widest text-xs">Research Board</h3>
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[10px] opacity-50 mb-1">AUTHORS</p>
+                        <p class="text-sm font-bold text-white">Meraklin, Suganthi,<br>Muthu Kumari</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] opacity-50 mb-1">PROJECT SUPERVISOR</p>
+                        <p class="text-sm font-bold text-cyan-400">Mrs. L. Surya</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="text-3xl font-bold mb-10 section-title">Review of Literature</h2>
+        
+        <div class="survey-container">
+            
+            <div class="glass-card p-8 group">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="badge-year">2025</span>
+                    <div class="neon-icon-box bg-cyan-500/10 border border-cyan-500/30 group-hover:bg-cyan-500/20">
+                        <i class="fas fa-file-alt text-cyan-400 text-xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">Explainable AI for Disease Detection and Body Constitution Analysis</h4>
+                <p class="text-sm text-cyan-400 font-semibold mb-6">Sabitha M. G. et al.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <span class="detail-label">Methodology</span>
+                        <p class="text-xs text-slate-300">Utilizes CNN combined with Explainable AI (XAI) to ensure transparency in diagnosis.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Key Findings</span>
+                        <p class="text-xs text-slate-300">Tongue color and texture features provide high accuracy in identifying internal health patterns.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Limitations</span>
+                        <p class="text-xs text-slate-400 italic">Requires a massive dataset for training; sensitive to extreme lighting issues.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 group">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="badge-year">2024</span>
+                    <div class="neon-icon-box bg-purple-500/10 border border-purple-500/30 group-hover:bg-purple-500/20">
+                        <i class="fas fa-project-diagram text-purple-400 text-xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-xl font-bold text-white mb-2 group-hover:text-purple-400 transition-colors">Hybrid AI Framework for Accurate Diagnostics Using Tongue Images</h4>
+                <p class="text-sm text-cyan-400 font-semibold mb-6">Prasanna Kumar et al.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <span class="detail-label">Methodology</span>
+                        <p class="text-xs text-slate-300">Implements a Hybrid Model combining CNN with handcrafted feature extraction techniques.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Key Findings</span>
+                        <p class="text-xs text-slate-300">Achieved significantly better accuracy and robustness compared to standard models.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Limitations</span>
+                        <p class="text-xs text-slate-400 italic">High computational cost makes it difficult to run on low-end mobile devices.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 group">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="badge-year">2023</span>
+                    <div class="neon-icon-box bg-cyan-500/10 border border-cyan-500/30 group-hover:bg-cyan-500/20">
+                        <i class="fas fa-network-wired text-cyan-400 text-xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">Deep-Learning Approach for Tongue-Based Health Assessment</h4>
+                <p class="text-sm text-cyan-400 font-semibold mb-6">Chen & Li</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <span class="detail-label">Methodology</span>
+                        <p class="text-xs text-slate-300">Focused on Transfer Learning using the ResNet50 architecture for feature mapping.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Key Findings</span>
+                        <p class="text-xs text-slate-300">The model performs exceptionally well even when trained with smaller, specialized datasets.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Limitations</span>
+                        <p class="text-xs text-slate-400 italic">Highly sensitive to camera angles and focus, requiring strict user positioning.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 group">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="badge-year">2022</span>
+                    <div class="neon-icon-box bg-purple-500/10 border border-purple-500/30 group-hover:bg-purple-500/20">
+                        <i class="fas fa-microchip text-purple-400 text-xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-xl font-bold text-white mb-2 group-hover:text-purple-400 transition-colors">AI-Powered Tongue Image Recognition for Early Diagnosis</h4>
+                <p class="text-sm text-cyan-400 font-semibold mb-6">Wang et al.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <span class="detail-label">Methodology</span>
+                        <p class="text-xs text-slate-300">Basic CNN workflow involving image preprocessing followed by automated segmentation.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Key Findings</span>
+                        <p class="text-xs text-slate-300">The system proved to be more consistent and objective than manual clinical methods.</p>
+                    </div>
+                    <div>
+                        <span class="detail-label">Limitations</span>
+                        <p class="text-xs text-slate-400 italic">Heavily affected by image noise and shadows in the background.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="mt-24 py-10 border-t border-white/5 text-center">
+            <p class="text-[10px] uppercase tracking-[5px] opacity-30 italic">Pioneering Non-Invasive Healthcare &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email') || 'demo@example.com';
+        document.getElementById('backBtn').href = `home.html?email=${encodeURIComponent(email)}`;
+    </script>
+</body>
+</html>

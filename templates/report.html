@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic Report | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Courier+Prime&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root { --primary: #a4328a; --secondary: #00bcd4; --report-bg: #ffffff; --report-text: #1e293b; }
+        body { background: #0f172a; font-family: 'Poppins', sans-serif; padding: 40px 20px; }
+        
+        .report-paper {
+            background: var(--report-bg); color: var(--report-text);
+            max-width: 850px; margin: 0 auto; padding: 60px;
+            border-radius: 4px; box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden; min-height: 1000px;
+        }
+
+        .report-paper::before {
+            content: "TONGUE AI LABS"; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg); font-size: 8rem;
+            opacity: 0.03; pointer-events: none; z-index: 0; white-space: nowrap;
+        }
+
+        .header-line { border-bottom: 3px solid var(--secondary); padding-bottom: 20px; margin-bottom: 30px; }
+        .data-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; font-weight: 700; }
+        .data-value { font-size: 0.95rem; font-weight: 600; color: #0f172a; }
+        .scan-result-box { border: 2px dashed #e2e8f0; padding: 20px; border-radius: 12px; background: #f8fafc; }
+        .id-badge { font-family: 'Courier Prime', monospace; background: #0f172a; color: white; padding: 5px 15px; border-radius: 4px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            .report-paper { box-shadow: none; width: 100%; margin: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="max-w-[850px] mx-auto mb-6 flex justify-between no-print">
+        <button onclick="goBack()" class="bg-white/10 text-white px-6 py-2 rounded-full hover:bg-white/20 transition">
+            <i class="fas fa-arrow-left mr-2"></i> Back
+        </button>
+        <button onclick="window.print()" class="bg-cyan-500 text-white px-8 py-2 rounded-full hover:bg-cyan-600 shadow-lg transition">
+            <i class="fas fa-print mr-2"></i> Print Medical Report
+        </button>
+    </div>
+
+    <div class="report-paper" id="report-content">
+        <div class="header-line flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-black text-slate-800">TONGUE<span class="text-cyan-500">AI</span></h1>
+                <p class="text-xs text-slate-500 tracking-widest uppercase">Advanced Oral Diagnostic System</p>
+            </div>
+            <div class="text-right">
+                <p class="data-label">Report ID</p>
+                <p class="id-badge" id="report-id">GENERATING...</p>
+            </div>
+        </div>
+
+        <div id="patient-info" class="grid grid-cols-3 gap-y-6 gap-x-4 mb-10 mt-6">
+            <div><p class="data-label">Patient Name</p><p class="data-value" id="p-name">Loading...</p></div>
+            <div><p class="data-label">Email</p><p class="data-value" id="p-email">--</p></div>
+            <div><p class="data-label">Gender</p><p class="data-value" id="p-gender">--</p></div>
+            
+            <div><p class="data-label">Age</p><p class="data-value" id="p-age">--</p></div>
+            <div><p class="data-label">Blood Group</p><p class="data-value" id="p-blood">--</p></div>
+            <div><p class="data-label">Height / Weight</p><p class="data-value" id="p-hw">--</p></div>
+
+            <div class="col-span-3 grid grid-cols-2 gap-4 border-t border-b py-4 border-slate-100">
+                <div><p class="data-label">Known Allergies</p><p class="data-value text-red-600" id="p-allergies">None Reported</p></div>
+                <div><p class="data-label">Current Medications</p><p class="data-value" id="p-meds">None Reported</p></div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+            <div class="scan-result-box text-center">
+                <p class="data-label mb-3">Captured Scan Image</p>
+                <div class="bg-white p-2 rounded-lg border">
+                    <img id="scan-img" src="" alt="Tongue Scan" class="rounded-lg mx-auto max-h-[220px] object-contain">
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2 font-mono" id="scan-time">Timestamp: --</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 border-l-4 border-cyan-500 pl-3 uppercase text-xs tracking-wider">AI Diagnostic Summary</h3>
+                    <div id="ai-summary" class="text-sm text-slate-600 mt-2 leading-relaxed">
+                        Analyzing results...
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 border-l-4 border-purple-500 pl-3 uppercase text-xs tracking-wider">Clinical Advice</h3>
+                    <ul id="clinical-advice" class="text-sm text-slate-600 mt-2 list-disc ml-5 space-y-1">
+                        <li>Standard oral hygiene check required.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-16 pt-8 border-t border-slate-100 flex justify-between items-center">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" width="60" class="opacity-30 grayscale">
+                <p class="text-[8px] text-slate-400 mt-1 uppercase font-bold tracking-tighter">Secure Digital Signature</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs font-bold text-slate-800">Digitally Verified by Tongue AI Lab</p>
+                <p class="text-[10px] text-slate-400 italic max-w-[300px]">Disclaimer: This report is AI-generated for screening purposes. Please consult a qualified doctor for clinical diagnosis.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            const email = new URLSearchParams(window.location.search).get('email') || localStorage.getItem('userEmail');
+            window.location.href = `home.html?email=${email}`;
+        }
+
+        async function fetchReport() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const email = urlParams.get('email') || localStorage.getItem('userEmail');
+            const scanId = urlParams.get('id') || "";
+
+            if (!email) {
+                alert("Session Expired. Please login.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/get-latest-report?email=${encodeURIComponent(email)}&id=${scanId}`);
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    document.getElementById('p-name').innerText = data.user.name;
+                    document.getElementById('p-email').innerText = email;
+                    document.getElementById('p-age').innerText = `${data.user.age} Years`;
+                    document.getElementById('p-gender').innerText = data.user.gender;
+                    document.getElementById('p-blood').innerText = data.user.blood_group;
+                    document.getElementById('p-hw').innerText = `${data.user.height} cm / ${data.user.weight} kg`;
+                    
+                    const scan = data.scan;
+                    document.getElementById('report-id').innerText = `T-AI-${Math.floor(1000 + Math.random() * 9000)}`;
+                    document.getElementById('scan-img').src = scan.img;
+                    document.getElementById('scan-time').innerText = `Generated: ${scan.date}`;
+                    
+                    // Diagnosis Sync from LocalStorage (for translation) or Database
+                    const local = JSON.parse(localStorage.getItem('lastAnalysis'));
+                    let displayDiag = scan.diag;
+                    let displayAdvice = scan.advice;
+
+                    if(local && local.feature === scan.label) {
+                        displayDiag = local.diagnosis;
+                        displayAdvice = local.prevention;
+                    }
+
+                    document.getElementById('ai-summary').innerHTML = `
+                        The diagnostic engine identified features correlating with <span class="text-cyan-600 font-bold uppercase">${scan.label}</span>. 
+                        <br><br>
+                        <strong>Finding:</strong> ${displayDiag}
+                        <br>
+                        <strong>Confidence Level:</strong> ${scan.conf}
+                    `;
+
+                    const adviceContainer = document.getElementById('clinical-advice');
+                    adviceContainer.innerHTML = '';
+                    const points = displayAdvice.split('.');
+                    points.forEach(point => {
+                        if (point.trim().length > 3) {
+                            const li = document.createElement('li');
+                            li.innerText = point.trim() + '.';
+                            adviceContainer.appendChild(li);
+                        }
+                    });
+
+                } else {
+                    document.getElementById('report-content').innerHTML = `<div class="flex flex-col items-center justify-center h-[600px] text-center"><h2 class="text-2xl font-bold text-slate-400">No Medical Data Found</h2><button onclick="goBack()" class="mt-6 bg-cyan-500 text-white px-8 py-2 rounded-full shadow-lg">Back to Home</button></div>`;
+                }
+            } catch (error) {
+                console.error("Report System Error:", error);
+            }
+        }
+
+        window.onload = fetchReport;
+    </script>
+</body>
+</html>

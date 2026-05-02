@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | Tongue AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #0b0f1a; color: white; font-family: 'Poppins', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 20px; }
+    </style>
+</head>
+<body class="p-8">
+    <h1 class="text-3xl font-bold mb-8 text-cyan-400"><i class="fas fa-user-shield mr-3"></i>Admin Dashboard</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="glass-card flex items-center gap-4">
+            <div class="p-4 bg-blue-500/20 rounded-full text-blue-400 text-2xl"><i class="fas fa-users"></i></div>
+            <div><p class="text-gray-400 text-sm">Total Registered Users</p><h2 id="totalUsers" class="text-2xl font-bold">0</h2></div>
+        </div>
+        <div class="glass-card flex items-center gap-4">
+            <div class="p-4 bg-purple-500/20 rounded-full text-purple-400 text-2xl"><i class="fas fa-microscope"></i></div>
+            <div><p class="text-gray-400 text-sm">Total Scans Performed</p><h2 id="totalScans" class="text-2xl font-bold">0</h2></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="glass-card">
+            <h3 class="font-bold mb-4">Symptom Distribution</h3>
+            <canvas id="symptomChart" style="max-height: 300px;"></canvas>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="font-bold mb-4 text-cyan-400">Recent Activity</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="text-gray-500 border-b border-white/10">
+                        <th class="pb-2">User</th><th class="pb-2">Result</th><th class="pb-2">Conf</th><th class="pb-2">Date</th>
+                    </tr></thead>
+                    <tbody id="scanTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = async () => {
+            const res = await fetch('/admin-dashboard-data');
+            const data = await res.json();
+
+            if(data.status === 'success') {
+                document.getElementById('totalUsers').innerText = data.stats.users;
+                document.getElementById('totalScans').innerText = data.stats.scans;
+
+                // 1. Render Table
+                const tableBody = document.getElementById('scanTableBody');
+                data.recentScans.forEach(scan => {
+                    tableBody.innerHTML += `
+                        <tr class="border-b border-white/5">
+                            <td class="py-3 opacity-70">${scan.user}</td>
+                            <td class="py-3 font-semibold text-cyan-400">${scan.result}</td>
+                            <td class="py-3">${scan.conf}</td>
+                            <td class="py-3 text-[10px] text-gray-500">${scan.date}</td>
+                        </tr>`;
+                });
+
+                // 2. Render Chart
+                const ctx = document.getElementById('symptomChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(data.chartData),
+                        datasets: [{
+                            data: Object.values(data.chartData),
+                            backgroundColor: ['#a4328a', '#00bcd4', '#f59e0b', '#10b981', '#ef4444', '#6366f1']
+                        }]
+                    },
+                    options: { responsive: true, plugins: { legend: { labels: { color: 'white' } } } }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

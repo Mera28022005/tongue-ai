@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Scanner | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary: #a4328a; --secondary: #00bcd4; }
+        body { 
+            background: #0b0f1a; color: white; font-family: 'Poppins', sans-serif; 
+            overflow: hidden; height: 100dvh; display: flex; flex-direction: column;
+        }
+        
+        /* Fixed Camera Box to prevent pushing buttons out */
+        .camera-box { 
+            position: relative; width: 88%; max-width: 380px; 
+            aspect-ratio: 3/4; /* Maintains shape on all screens */
+            background: #000; border-radius: 30px; overflow: hidden;
+            border: 2px solid rgba(0, 188, 212, 0.2);
+            box-shadow: 0 0 30px rgba(0, 188, 212, 0.1);
+            margin: 0 auto;
+        }
+
+        video, #preview { width: 100%; height: 100%; object-fit: cover; }
+
+        .tongue-guide {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 160px; height: 220px; border: 2px dashed var(--secondary);
+            border-radius: 80px 80px 30px 30px; z-index: 10;
+            box-shadow: 0 0 0 2000px rgba(11, 15, 26, 0.7);
+        }
+
+        .scan-bar {
+            position: absolute; width: 100%; height: 2px; background: var(--secondary);
+            box-shadow: 0 0 15px var(--secondary); top: 0;
+            animation: move 3s infinite ease-in-out;
+        }
+
+        @keyframes move { 0%, 100% { top: 0%; } 50% { top: 100%; } }
+
+        .shutter-outer {
+            width: 65px; height: 65px; border-radius: 50%;
+            border: 4px solid white; display: flex; align-items: center; justify-content: center;
+            background: transparent; cursor: pointer; transition: 0.3s;
+        }
+        .shutter-inner { width: 45px; height: 45px; background: white; border-radius: 50%; }
+        .shutter-outer:active { transform: scale(0.9); }
+
+        #loader {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+        }
+
+        /* --- MODIFIED BUTTON SIZES --- */
+        .btn-action {
+            padding: 10px 0 !important; /* Reduced vertical padding */
+            border-radius: 12px !important; /* Slightly more compact corners */
+            font-size: 10px !important; /* Smaller text size */
+            letter-spacing: 0.1em;
+            max-width: 130px; /* Constrained width so it's not too big */
+            margin: 0 auto;
+        }
+        #postCapture {
+            gap: 12px; /* Tighter gap between buttons */
+            max-width: 320px; /* Overall container width limited */
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <header class="p-4 flex justify-between items-center">
+        <button onclick="history.back()" class="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <h2 class="text-[10px] font-bold tracking-[0.4em] uppercase">AI <span class="text-cyan-400">Scanner</span></h2>
+        <div class="w-10"></div>
+    </header>
+
+    <div class="camera-box mt-2">
+        <video id="webcam" autoplay playsinline></video>
+        <img id="preview" class="hidden">
+        <div class="tongue-guide" id="guide"><div class="scan-bar"></div></div>
+    </div>
+
+    <div class="mt-auto mb-8 flex flex-col items-center">
+        <div id="captureGroup" class="flex flex-col items-center">
+            <div id="snap" class="shutter-outer">
+                <div class="shutter-inner"></div>
+            </div>
+            <p id="instruction" class="text-[9px] mt-4 opacity-50 font-bold tracking-widest uppercase text-center">Center tongue & tap to capture</p>
+        </div>
+        
+        <div id="postCapture" class="hidden flex justify-center w-full px-4">
+            <button onclick="location.reload()" class="btn-action flex-1 bg-white/10 text-white font-bold uppercase">Retry</button>
+            <button id="analyzeBtn" onclick="analyze()" class="btn-action flex-1 bg-cyan-500 text-white font-bold uppercase shadow-lg shadow-cyan-500/20">Analyze</button>
+        </div>
+    </div>
+
+    <canvas id="canvas" class="hidden"></canvas>
+
+    <div id="loader">
+        <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="text-[10px] font-bold tracking-[0.5em] uppercase text-cyan-400">Analyzing Tongue...</p>
+    </div>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const preview = document.getElementById('preview');
+        const snap = document.getElementById('snap');
+        const instr = document.getElementById('instruction');
+        const post = document.getElementById('postCapture');
+        const captureGroup = document.getElementById('captureGroup');
+        const loader = document.getElementById('loader');
+
+        // 1. Session check
+        const urlParams = new URLSearchParams(window.location.search);
+        let userEmail = urlParams.get('email') || localStorage.getItem('userEmail');
+
+        if (!userEmail || userEmail === "null") {
+            alert("Session missing. Redirecting to Login.");
+            window.location.href = 'login.html';
+        }
+
+        // Camera Initialization
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => {
+                alert("Please enable camera permissions.");
+                console.error(err);
+            });
+
+        // 2. Capture Photo
+        snap.onclick = () => {
+            const canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth; 
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            preview.src = canvas.toDataURL('image/jpeg');
+            video.classList.add('hidden');
+            preview.classList.remove('hidden');
+            captureGroup.classList.add('hidden');
+            document.getElementById('guide').classList.add('hidden');
+            post.classList.remove('hidden');
+        };
+
+        // 3. Analyze Function (Fixed Redirect)
+        async function analyze() {
+            const canvas = document.getElementById('canvas');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            loader.style.display = 'flex';
+            analyzeBtn.disabled = true;
+
+            canvas.toBlob(async (blob) => {
+                const formData = new FormData();
+                formData.append('file', blob, 'capture.jpg');
+                formData.append('email', userEmail);
+
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.status === 'success') {
+                        localStorage.setItem('lastAnalysis', JSON.stringify(result));
+                        window.location.href = `analysis-results.html?email=${encodeURIComponent(userEmail)}`;
+                    } else {
+                        throw new Error(result.msg || "Model failed to detect tongue. Please try again.");
+                    }
+                } catch (error) {
+                    console.error("Fetch Error:", error);
+                    alert(error.message);
+                    loader.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                }
+            }, 'image/jpeg');
+        }
+    </script>
+</body>
+</html>

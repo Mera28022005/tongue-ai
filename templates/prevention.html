@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prevention Library | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #a4328a;
+            --secondary: #00bcd4;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            transition: 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 25px;
+            color: white;
+            outline: none;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 188, 212, 0.2);
+        }
+
+        .disease-tag {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            background: rgba(0, 188, 212, 0.2);
+            color: var(--secondary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
+            <div class="flex items-center gap-4">
+                <a href="home.html" id="backBtn" class="bg-white/10 p-3 rounded-full hover:bg-white/20 transition">
+                    <i class="fas fa-home"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold">Prevention <span class="text-cyan-400">Library</span></h1>
+                    <p class="text-xs opacity-50">Educational Oral Health Database</p>
+                </div>
+            </div>
+
+            <div class="w-full md:w-72">
+                <input type="text" id="searchInput" class="search-bar" placeholder="Search diseases..." onkeyup="filterDiseases()">
+            </div>
+        </header>
+
+        <div class="grid gap-4" id="diseaseGrid">
+            
+            <div class="glass-card p-6 disease-item">
+                <div class="flex justify-between items-center cursor-pointer" onclick="toggleDetails('thrush')">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-virus text-purple-400 text-xl"></i>
+                        <h3 class="font-bold text-lg disease-name">Oral Candidiasis (Thrush)</h3>
+                    </div>
+                    <i class="fas fa-chevron-down opacity-50 transition-transform" id="icon-thrush"></i>
+                </div>
+                <div id="details-thrush" class="hidden mt-6 pt-6 border-t border-white/10 space-y-4">
+                    <div>
+                        <span class="disease-tag">Symptoms</span>
+                        <p class="text-sm opacity-70 mt-2">White creamy lesions on the tongue or inner cheeks.</p>
+                    </div>
+                    <div>
+                        <span class="disease-tag" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">Prevention</span>
+                        <p class="text-sm opacity-70 mt-2">Maintain oral hygiene, limit sugar-heavy foods, and clean dentures properly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 disease-item">
+                <div class="flex justify-between items-center cursor-pointer" onclick="toggleDetails('leuko')">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-bacteria text-orange-400 text-xl"></i>
+                        <h3 class="font-bold text-lg disease-name">Leukoplakia</h3>
+                    </div>
+                    <i class="fas fa-chevron-down opacity-50 transition-transform" id="icon-leuko"></i>
+                </div>
+                <div id="details-leuko" class="hidden mt-6 pt-6 border-t border-white/10 space-y-4">
+                    <div>
+                        <span class="disease-tag">Symptoms</span>
+                        <p class="text-sm opacity-70 mt-2">Thickened, white patches on the tongue or gums.</p>
+                    </div>
+                    <div>
+                        <span class="disease-tag" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">Prevention</span>
+                        <p class="text-sm opacity-70 mt-2">Quit tobacco use, limit alcohol consumption, and eat antioxidant-rich fruits.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 disease-item">
+                <div class="flex justify-between items-center cursor-pointer" onclick="toggleDetails('geo')">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-map text-cyan-400 text-xl"></i>
+                        <h3 class="font-bold text-lg disease-name">Geographic Tongue</h3>
+                    </div>
+                    <i class="fas fa-chevron-down opacity-50 transition-transform" id="icon-geo"></i>
+                </div>
+                <div id="details-geo" class="hidden mt-6 pt-6 border-t border-white/10 space-y-4">
+                    <div>
+                        <span class="disease-tag">Symptoms</span>
+                        <p class="text-sm opacity-70 mt-2">Map-like red patches with white borders that shift over time.</p>
+                    </div>
+                    <div>
+                        <span class="disease-tag" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">Prevention</span>
+                        <p class="text-sm opacity-70 mt-2">Avoid spicy or acidic foods that cause irritation. Manage stress levels.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="mt-12 text-center">
+            <p class="text-xs opacity-40">Consult a healthcare professional for clinical advice.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Toggle Accordion
+        function toggleDetails(id) {
+            const details = document.getElementById(`details-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            const isHidden = details.classList.contains('hidden');
+            
+            // Close all others (optional)
+            document.querySelectorAll('[id^="details-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="icon-"]').forEach(el => el.style.transform = 'rotate(0deg)');
+
+            if(isHidden) {
+                details.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Search Filter
+        function filterDiseases() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.disease-item');
+            
+            items.forEach(item => {
+                const name = item.querySelector('.disease-name').innerText.toLowerCase();
+                item.style.display = name.includes(input) ? 'block' : 'none';
+            });
+        }
+
+        // Navigation fix
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email');
+        document.getElementById('backBtn').href = `home.html?email=${encodeURIComponent(email)}`;
+    </script>
+</body>
+</html>

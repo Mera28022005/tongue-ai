@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clinical Registration | Tongue AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #a4328a;
+            --secondary: #00bcd4;
+            /* Background Image-ai remove panni, clean dark theme gradient sethuruken */
+            --bg-grad: radial-gradient(circle at top, #1e293b, #0f172a);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --text-main: #ffffff;
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode {
+            --bg-grad: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --input-bg: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; transition: 0.3s ease; }
+        
+        body {
+            min-height: 100vh;
+            background: var(--bg-grad);
+            color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .reg-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            padding: 50px; border-radius: 40px;
+            width: 100%; max-width: 900px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .top-controls {
+            position: absolute; top: 30px; right: 40px;
+            display: flex; gap: 15px;
+        }
+
+        .control-btn {
+            cursor: pointer; font-size: 1rem; color: var(--secondary);
+            background: var(--input-bg); padding: 10px 18px; border-radius: 30px;
+            border: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+            font-weight: 600;
+        }
+        .control-btn:hover { background: var(--secondary); color: white; transform: translateY(-2px); }
+
+        .section-header {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px;
+            color: var(--secondary); margin: 35px 0 15px 0; font-weight: 700;
+        }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        label { display: block; font-size: 0.75rem; margin-bottom: 6px; opacity: 0.8; font-weight: 600; }
+
+        input, select {
+            width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--input-bg); color: var(--text-main); outline: none; font-size: 0.9rem;
+        }
+        
+        input:focus { border-color: var(--secondary); box-shadow: 0 0 15px rgba(0, 188, 212, 0.3); }
+
+        /* Shimmering Button */
+        #submitBtn {
+            width: 100%; padding: 22px; border: none; border-radius: 20px;
+            background: linear-gradient(135deg, #a4328a, #00bcd4, #a4328a);
+            background-size: 200% auto;
+            color: white; font-weight: 800; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 3px;
+            animation: shimmer 4s infinite linear;
+            margin-top: 40px;
+        }
+        @keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        .rule { font-size: 0.7rem; color: #ff5f5f; margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+        .rule.valid { color: #00ff88; }
+
+        .login-link { text-align: center; margin-top: 30px; font-size: 0.95rem; opacity: 0.8; }
+        .login-link a { color: var(--secondary); font-weight: 700; text-decoration: none; }
+
+        @media (max-width: 768px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="reg-card">
+        <div class="top-controls">
+            <div class="control-btn" onclick="toggleLanguage()">
+                <i class="fas fa-globe"></i> <span id="lang-btn-text">தமிழ்</span>
+            </div>
+            <div class="control-btn" onclick="toggleTheme()" style="padding: 10px 12px;">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </div>
+        </div>
+
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-bold mb-2" id="title-text">Patient <span class="text-cyan-400">Onboarding</span></h2>
+            <p class="text-sm opacity-60 tracking-widest" id="subtitle-text">COMPREHENSIVE CLINICAL INTAKE</p>
+        </div>
+
+        <form id="registrationForm">
+            <div class="section-header"><i class="fas fa-user-circle"></i> <span id="sec1">Identity & Contact</span></div>
+            <div class="grid-3">
+                <div><label id="l1">1. Full Name</label><input type="text" name="full_name" required></div>
+                <div><label id="l2">2. Email Address</label><input type="email" name="email" required></div>
+                <div><label id="l3">3. Mobile Number</label><input type="tel" name="mobile" required></div>
+                <div><label id="l4">4. Date of Birth</label><input type="date" id="dob" onchange="calculateAge()" required></div>
+                <div><label id="l5">5. Age (Auto)</label><input type="number" id="age" readonly class="opacity-60"></div>
+                <div><label id="l6">6. Gender</label>
+                    <select name="gender">
+                        <option id="opt-m">Male</option><option id="opt-f">Female</option><option id="opt-o">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-header"><i class="fas fa-heartbeat"></i> <span id="sec2">Physical Metrics</span></div>
+            <div class="grid-3">
+                <div><label id="l7">7. Height (cm)</label><input type="number" name="height" step="0.1" required></div>
+                <div><label id="l8">8. Weight (kg)</label><input type="number" name="weight" step="0.1" required></div>
+                <div><label id="l9">9. Blood Group</label><input type="text" name="blood_group" placeholder="e.g. O+"></div>
+            </div>
+
+            <div class="section-header"><i class="fas fa-file-medical"></i> <span id="sec3">Medical Context</span></div>
+            <div class="grid-2">
+                <div><label id="l11">11. Smoking History</label>
+                    <select name="smoking"><option id="s1">Never</option><option id="s2">Occasional</option></select>
+                </div>
+                <div><label id="l13">13. Known Allergies</label><input type="text" name="allergies"></div>
+                <div><label id="l15">15. Password</label><input type="password" id="password" required></div>
+                <div><label id="l16">16. Confirm Password</label><input type="password" id="confirm" required></div>
+            </div>
+
+            <button type="submit" id="submitBtn">Complete Clinical Registration</button>
+        </form>
+
+        <div class="login-link" id="login-footer">
+            Already have a clinical account? <a href="login.html">Sign In Here</a>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'EN';
+
+        const content = {
+            EN: {
+                btnText: "english",
+                title: 'Patient <span class="text-cyan-400">Onboarding</span>',
+                sub: "COMPREHENSIVE CLINICAL INTAKE",
+                sec1: "Identity & Contact", sec2: "Physical Metrics", sec3: "Medical Context",
+                l1: "1. Full Name", l2: "2. Email Address", l3: "3. Mobile Number", l4: "4. Date of Birth",
+                l5: "5. Age (Auto)", l6: "6. Gender", l7: "7. Height (cm)", l8: "8. Weight (kg)",
+                l9: "9. Blood Group", l11: "11. Smoking History", l13: "13. Known Allergies",
+                l15: "15. Password", l16: "16. Confirm Password",
+                submit: "Complete Clinical Registration",
+                footer: 'Already have a clinical account? <a href="login.html">Sign In Here</a>'
+            },
+            TAM: {
+                btnText: "தமிழ்",
+                title: 'நோயாளி <span class="text-cyan-400">பதிவு</span>',
+                sub: "முழுமையான மருத்துவ விவரங்கள்",
+                sec1: "தொடர்பு விவரங்கள்", sec2: "உடல் அளவீடுகள்", sec3: "மருத்துவ பின்னணி",
+                l1: "1. முழு பெயர்", l2: "2. மின்னஞ்சல்", l3: "3. கைபேசி எண்", l4: "4. பிறந்த தேதி",
+                l5: "5. வயது", l6: "6. பாலினம்", l7: "7. உயரம் (cm)", l8: "8. எடை (kg)",
+                l9: "9. இரத்த வகை", l11: "11. புகைபிடிக்கும் பழக்கம்", l13: "13. ஒவ்வாமை",
+                l15: "15. கடவுச்சொல்", l16: "16. உறுதிப்படுத்துக",
+                submit: "பதிவை பூர்த்தி செய்க",
+                footer: 'கணக்கு உள்ளதா? <a href="login.html">உள்நுழையவும்</a>'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'EN') ? 'TAM' : 'EN';
+            const d = content[currentLang];
+            
+            document.getElementById('lang-btn-text').innerText = d.btnText;
+            document.getElementById('title-text').innerHTML = d.title;
+            document.getElementById('subtitle-text').innerText = d.sub;
+            document.getElementById('sec1').innerText = d.sec1;
+            document.getElementById('sec2').innerText = d.sec2;
+            document.getElementById('sec3').innerText = d.sec3;
+            document.getElementById('l1').innerText = d.l1;
+            document.getElementById('l2').innerText = d.l2;
+            document.getElementById('l3').innerText = d.l3;
+            document.getElementById('l4').innerText = d.l4;
+            document.getElementById('l5').innerText = d.l5;
+            document.getElementById('l6').innerText = d.l6;
+            document.getElementById('l7').innerText = d.l7;
+            document.getElementById('l8').innerText = d.l8;
+            document.getElementById('l9').innerText = d.l9;
+            document.getElementById('l11').innerText = d.l11;
+            document.getElementById('l13').innerText = d.l13;
+            document.getElementById('l15').innerText = d.l15;
+            document.getElementById('l16').innerText = d.l16;
+            document.getElementById('submitBtn').innerText = d.submit;
+            document.getElementById('login-footer').innerHTML = d.footer;
+        }
+
+        function calculateAge() {
+            const dob = new Date(document.getElementById('dob').value);
+            const age = new Date().getFullYear() - dob.getFullYear();
+            document.getElementById('age').value = age;
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const icon = document.getElementById('theme-icon');
+            icon.className = document.body.classList.contains('light-mode') ? 'fas fa-sun' : 'fas fa-moon';
+        }
+    </script>
+</body>
+</html>
